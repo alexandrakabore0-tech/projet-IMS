@@ -73,3 +73,25 @@ Projet TP Réseaux Télécoms Multiservices — ESMT Dakar
 
 11 directories, 31 files
 ```
+
+## Difficultés rencontrées et solutions apportées
+
+### 1. Version d'Ubuntu trop ancienne
+- **Problème** : sur Ubuntu 14.04 (trusty), les paquets `libpcre2-dev`, `python3-venv` et `sngrep` étaient introuvables.
+- **Cause** : ces paquets n'existent pas dans les dépôts de cette version, trop ancienne.
+- **Solution** : déploiement complet sur Ubuntu 24.04 LTS (noble), avec activation du dépôt `universe`.
+
+### 2. Chemin relatif lors de la vérification du P-CSCF
+- **Problème** : la commande `grep` sur `pcscf.cfg`, lancée depuis `/root`, renvoyait « No such file or directory ».
+- **Cause** : le fichier était désigné par un chemin relatif, introuvable depuis le dossier courant.
+- **Solution** : utilisation du chemin absolu `/etc/kamailio_pcscf/pcscf.cfg`.
+
+### 3. Adresse IP d'exemple au lieu de l'adresse réelle
+- **Problème** : avec l'adresse fictive `192.168.10.50`, `curl` se bloquait et SIPp échouait avec l'erreur `errno = 99`.
+- **Cause** : cette adresse n'était pas celle de la machine, donc impossible à utiliser comme adresse locale.
+- **Solution** : utilisation systématique de l'adresse réelle du serveur (`192.168.135.132`) et ajout des options `-i <IP> -p 5090` à SIPp.
+
+### 4. Incompatibilité du client SIP MicroSIP
+- **Problème** : MicroSIP ne parvenait pas à s'enregistrer sur le cœur IMS.
+- **Cause** : MicroSIP ne gère que l'authentification Digest MD5 simple, alors que PyHSS exige l'IMS-AKA (AKAv1-MD5).
+- **Solution** : validation de la chaîne complète avec le scénario SIPp `tests/reg401.xml` (Alice et Bob), puis analyse des trames avec TShark.
