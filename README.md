@@ -1,0 +1,27 @@
+# Déploiement d'un cœur IMS natif sur Kamailio 6.1 et PyHSS
+
+Projet TP Réseaux Télécoms Multiservices — ESMT Dakar  
+Étudiante : Kaboré Soutongnoma Alexandra Kali T.
+
+## Architecture et adressage
+- **OS** : Ubuntu 24.04 LTS (`noble`)
+- **Adresse IP** : `192.168.135.132`
+- **Domaine IMS** : `ims.mnc001.mcc001.3gppnetwork.org`
+
+| Composant | Logiciel | Ports | Dossier dans ce dépôt |
+| :--- | :--- | :--- | :--- |
+| P-CSCF | Kamailio 6.1 | SIP `5060`, Diameter `3871` | `kamailio_pcscf/` |
+| I-CSCF | Kamailio 6.1 | SIP `4060`, Diameter `3869` | `kamailio_icscf/` |
+| S-CSCF | Kamailio 6.1 | SIP `6060`, Diameter `3870` | `kamailio_scscf/` |
+| HSS | PyHSS + Redis | Diameter `3868`, API `8080` | `pyhss/` |
+| DNS | bind9 + resolved | `53` (A + SRV `_sip._udp`) | `dns/` |
+| Services | systemd | — | `systemd/` |
+| Tests & Scripts | SIPp / TShark / curl | — | `tests/`, `scripts/` |
+
+## Procédure pour reproduire le déploiement
+1. **Dépendances et compilation Kamailio 6.1** : installer les paquets système (`universe` activé : `mariadb-server`, `bind9`, `redis-server`, `sip-tester`, `sngrep`, `tshark`, libs dev), cloner la branche `6.1` et compiler avec les 11 modules `ims_*`, `cdp`, `cdp_avp`, `db_mysql`, etc., puis créer l'utilisateur `kamailio` et `/var/run/kamailio_*`.
+2. **DNS (`dns/`)** : copier `ims.mnc001.mcc001.3gppnetwork.org`, `named.conf.local` et `named.conf.options` dans `/etc/bind/`, `ims.conf` dans `/etc/systemd/resolved.conf.d/`, puis redémarrer `bind9` et `systemd-resolved`.
+3. **MariaDB** : créer les bases `pcscf`, `scscf`, `icscf` (`standard-create.sql` en premier), déclarer le S-CSCF (`sip:scscf.ims.mnc001.mcc001.3gppnetwork.org:6060`) et créer les comptes SQL (`@localhost` et `@127.0.0.1`, mot de passe `heslo`).
+4. **PyHSS (`pyhss/`)** : cloner `pyhss` dans `/opt/pyhss`, créer le venv Python, copier `pyhss/config.yaml` vers `/opt/pyhss/config.yaml`, puis démarrer `diameterService.py`, `hssService.py` et `apiService.py`.
+5. **Kamailio & systemd (`kamailio_*`, `systemd/`)** : placer chaque dossier dans `/etc/kamailio_{pcscf,icscf,scscf}`, vérifier la syntaxe avec `kamailio -c`, installer `systemd/kamailio-ims@.service` dans `/etc/systemd/system/` et lancer `systemctl enable --now kamailio-ims@{icscf,scscf,pcscf}`.
+6. **Abonnés & Validation (`scripts/`, `tests/`)** : exécuter `bash scripts/provision_alice_bob.sh` pour créer Alice (`10001`) et Bob (`10002`), puis tester avec `sipp -sf tests/reg401.xml 192.168.135.132:5060 -i 192.168.135.132 -p 5090 -m 1 -trace_msg` et `tshark -r tests/reg.pcap -d tcp.port==3868,diameter -Y "sip || diameter"`.

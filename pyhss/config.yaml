@@ -1,0 +1,110 @@
+hss:
+  transport: TCP
+  bind_ip:
+  - 192.168.135.132
+  bind_port: 3868
+  OriginHost: hss.ims.mnc001.mcc001.3gppnetwork.org
+  OriginRealm: ims.mnc001.mcc001.3gppnetwork.org
+  ProductName: pyHSS
+  site_name: ''
+  MCC: '001'
+  MNC: '01'
+  client_socket_timeout: 300
+  diameter_request_timeout: 3
+  send_dwr: false
+  send_dwr_interval: 5
+  active_diameter_peers_timeout: 10
+  lock_provisioning: false
+  provisioning_key: changeThisKeyInProduction
+  CancelLocationRequest_Enabled: false
+  Default_Sh_UserData: default_sh_user_data.xml
+  use_external_socket_service: false
+  diameter_peer_key: diameterPeers
+  use_dra_fallback: false
+  emergency_subscriber_expiry: 3600
+  send_dsr_on_mme_change: false
+  dsr_external_identifier: example
+  ignore_purge_ue_request: false
+  scscf_pool:
+  - scscf.ims.mnc001.mcc001.3gppnetwork.org
+  roaming:
+    inbound:
+      reject_unknown_imsis_with: ROAMING_NOT_ALLOWED
+    outbound:
+      allow_undefined_networks: true
+  sctp:
+    rtoMax: 5000
+    rtoMin: 500
+    rtoInitial: 1000
+  gsup:
+    bind_ip: 127.0.0.1
+    bind_port: 4222
+    ussd:
+      codes:
+      - code: '*#100#'
+        msg: Your MSISDN is %msisdn%
+      - code: '*#101#'
+        msg: Your IMSI is %imsi%
+api:
+  bind_ip: 0.0.0.0
+  bind_port: 8080
+  page_size: 200
+  enable_insecure_auc: false
+metric:
+  bind_ip: 127.0.0.1
+  bind_port: 9191
+benchmarking:
+  enabled: true
+  reporting_interval: 3600
+eir:
+  imsi_imei_logging: true
+  no_match_response: 2
+  store_offnet_imsi: false
+  simSwapNotification: false
+logging:
+  level: INFO
+  logfiles:
+    hss_logging_file: /var/log/pyhss_hss.log
+    diameter_logging_file: /var/log/pyhss_diameter.log
+    geored_logging_file: /var/log/pyhss_geored.log
+    metric_logging_file: /var/log/pyhss_metrics.log
+  sqlalchemy_sql_echo: false
+  sqlalchemy_pool_recycle: 15
+  sqlalchemy_pool_size: 30
+  sqlalchemy_max_overflow: 0
+database:
+  db_type: sqlite
+  database: hss.db
+webhooks:
+  enabled: false
+  endpoints:
+  - http://127.0.0.1:8181
+ocs:
+  enabled: false
+  endpoints:
+  - http://127.0.0.1:8282
+geored:
+  enabled: false
+  sync_actions:
+  - HSS
+  - IMS
+  - PCRF
+  - EIR
+  endpoints:
+  - http://hss01.mnc001.mcc001.3gppnetwork.org:8080
+  - http://hss02.mnc001.mcc001.3gppnetwork.org:8080
+redis:
+  connectionType: tcp
+  unixSocketPath: /var/run/redis/redis-server.sock
+  host: localhost
+  port: 6379
+influxdb:
+  enabled: false
+  host: 127.0.0.1
+  port: 8086
+  username: exampleUser
+  password: examplePassword
+  database: example
+snmp:
+  port: 1161
+  listen_address: 127.0.0.1
