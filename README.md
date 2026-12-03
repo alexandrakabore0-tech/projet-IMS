@@ -25,3 +25,51 @@ Projet TP Réseaux Télécoms Multiservices — ESMT Dakar
 4. **PyHSS (`pyhss/`)** : cloner `pyhss` dans `/opt/pyhss`, créer le venv Python, copier `pyhss/config.yaml` vers `/opt/pyhss/config.yaml`, puis démarrer `diameterService.py`, `hssService.py` et `apiService.py`.
 5. **Kamailio & systemd (`kamailio_*`, `systemd/`)** : placer chaque dossier dans `/etc/kamailio_{pcscf,icscf,scscf}`, vérifier la syntaxe avec `kamailio -c`, installer `systemd/kamailio-ims@.service` dans `/etc/systemd/system/` et lancer `systemctl enable --now kamailio-ims@{icscf,scscf,pcscf}`.
 6. **Abonnés & Validation (`scripts/`, `tests/`)** : exécuter `bash scripts/provision_alice_bob.sh` pour créer Alice (`10001`) et Bob (`10002`), puis tester avec `sipp -sf tests/reg401.xml 192.168.135.132:5060 -i 192.168.135.132 -p 5090 -m 1 -trace_msg` et `tshark -r tests/reg.pcap -d tcp.port==3868,diameter -Y "sip || diameter"`.
+
+## Arborescence du dépôt
+```
+.
+├── dns
+│   ├── ims.conf
+│   ├── ims.mnc001.mcc001.3gppnetwork.org
+│   ├── named.conf.local
+│   └── named.conf.options
+├── kamailio_icscf
+│   ├── icscf.cfg
+│   ├── icscf.xml
+│   └── kamailio.cfg
+├── kamailio_pcscf
+│   ├── kamailio.cfg
+│   ├── pcscf.cfg
+│   ├── pcscf.xml
+│   └── route
+│       ├── mo.cfg
+│       ├── mt.cfg
+│       ├── register.cfg
+│       ├── rtp.cfg
+│       ├── websocket.cfg
+│       └── xmlrpc.cfg
+├── kamailio_scscf
+│   ├── dispatcher.list
+│   ├── kamailio.cfg
+│   ├── scscf.cfg
+│   └── scscf.xml
+├── pyhss
+│   └── config.yaml
+├── README.md
+├── rtpengine
+│   └── rtpengine.conf
+├── scripts
+│   └── provision_alice_bob.sh
+├── systemd
+│   └── kamailio-ims@.service
+└── tests
+    ├── reg401_40530_messages.log
+    ├── reg401_40538_messages.log
+    ├── reg401_bob_40741_messages.log
+    ├── reg401_bob.xml
+    ├── reg401.xml
+    └── reg.pcap
+
+11 directories, 31 files
+```
